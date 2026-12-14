@@ -3,7 +3,7 @@
 // revelan cada dígito; luego entra la tarjeta del ganador (slot). Se monta con
 // :key="ticket" desde el padre, así un ganador nuevo vuelve a correr la revelación.
 // Con "reducir movimiento" GSAP no corre y el número se ve directo.
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useGsap, gsap } from '@/composables/useGsap'
 
 const props = defineProps<{ ticket?: string | null; digits: number; spinning?: boolean }>()
@@ -12,14 +12,27 @@ const raiz = ref<HTMLElement | null>(null)
 const bolas = computed(() =>
   props.ticket ? props.ticket.split('') : Array.from({ length: props.digits }, () => '?'),
 )
+let observer: IntersectionObserver | null = null
+onUnmounted(() => observer?.disconnect())
+
 // Bolas decorativas dentro del bombo, repartidas en círculo.
 const deco = Array.from({ length: 10 }, (_, i) => ({ n: i, a: i * 36, r: i % 2 ? 28 : 52 }))
 
 useGsap(raiz, () => {
   if (!props.ticket) return
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: raiz.value, start: 'top 75%', once: true },
-  })
+  // IntersectionObserver y no ScrollTrigger: el ganador llega por polling cuando
+  // la página ya cargó, y ScrollTrigger podía quedar con posiciones viejas y no
+  // disparar nunca, dejando las bolas ocultas.
+  const tl = gsap.timeline({ paused: true })
+  observer = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return
+      tl.play()
+      observer?.disconnect()
+    },
+    { threshold: 0.25 },
+  )
+  if (raiz.value) observer.observe(raiz.value)
   tl.to('.tombola__spin', { rotate: 540, duration: 1.4, ease: 'power2.inOut' })
   gsap.utils.toArray<HTMLElement>('.tombola__ball').forEach((bola, i) => {
     if (i > 0) tl.to('.tombola__spin', { rotate: `+=${180}`, duration: 0.5, ease: 'power2.inOut' })
