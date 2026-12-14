@@ -34,7 +34,7 @@ onUnmounted(() => observer?.disconnect())
   <a
     :href="whatsappLink()"
     class="fab"
-    :class="{ 'fab--raised': mostrarBarra }"
+    :class="{ 'fab--raised': mostrarBarra, 'fab--away': compraVisible }"
     target="_blank"
     rel="noopener"
     :aria-label="COPY.whatsapp"
@@ -70,6 +70,7 @@ $bar-h: 4.75rem;
   touch-action: manipulation;
   transition:
     transform 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.2s ease-out,
     scale 0.12s ease-out;
 
   &--raised {
@@ -77,6 +78,15 @@ $bar-h: 4.75rem;
 
     @include from('md') {
       transform: none;
+    }
+  }
+
+  // En móvil no tapa el formulario de compra (total y campos).
+  &--away {
+    @include until('md') {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(1rem);
     }
   }
 
