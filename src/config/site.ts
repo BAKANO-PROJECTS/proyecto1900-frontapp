@@ -36,6 +36,19 @@ export const site = {
     countdownLabel: 'El sorteo empieza en',
     noDate: 'Fecha del sorteo por anunciar',
   },
+  stepsCard: {
+    title: 'Cómo participar',
+    lead: 'Cuatro casillas y estás dentro. Toca cada una para marcarla.',
+    bingo: '¡Bingo! Ya sabes cómo ganar',
+    cta: 'Elegir mis boletos',
+  },
+  lucky: {
+    title: 'Prueba tu suerte',
+    hint: 'Toca el bombo y descubre tu número de la suerte',
+    result: 'Tu número de la suerte es',
+    again: 'Girar otra vez',
+    cta: 'Comprar boletos',
+  },
   steps: [
     {
       icon: 'fa-solid fa-ticket',
