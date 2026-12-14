@@ -1,0 +1,10 @@
+# Proyecto 1900
+
+> Sorteos en línea organizados desde Cuenca, Ecuador. Lema: "La suerte te está buscando."
+
+- Sitio oficial: https://www.proyecto1900.com/
+- Cómo participar: se eligen los boletos, se llenan los datos y se paga con tarjeta (Payphone) o transferencia. Los números se asignan al azar y llegan por correo.
+- Sorteo: el ganador se elige al azar entre los boletos pagados y se muestra en vivo en la página, al estilo bingo.
+- Consultar boletos: sección "Mis boletos", con cédula y correo.
+- Bases del sorteo: https://www.proyecto1900.com/bases
+- Contacto: WhatsApp +593 98 780 4520
