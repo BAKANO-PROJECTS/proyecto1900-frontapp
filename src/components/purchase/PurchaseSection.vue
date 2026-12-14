@@ -107,7 +107,7 @@ function restart() {
 <template>
   <section id="comprar" class="purchase">
     <div class="purchase__inner">
-      <header class="purchase__header">
+      <header v-reveal class="purchase__header">
         <p class="purchase__eyebrow">Boletos</p>
         <h2 class="purchase__title">Compra tus boletos</h2>
         <p class="purchase__lead">
