@@ -33,7 +33,7 @@ const orderLink = computed(() => orderService.orderLink(props.order.code))
       <li>Revisamos el pago y te enviamos la confirmación al correo.</li>
     </ol>
 
-    <BankAccounts :accounts="accounts" />
+    <BankAccounts :accounts="accounts" :amount="amount" :reference="order.code" />
 
     <ReserveTimer
       v-if="order.expiresAt"
@@ -41,8 +41,8 @@ const orderLink = computed(() => orderService.orderLink(props.order.code))
       label="Tienes para pagar y subir el comprobante"
     />
     <p v-if="order.expiresAt" class="transfer__deadline">
-      Plazo: hasta el {{ formatDrawDate(order.expiresAt) }}. Si no llega el comprobante, los números
-      se liberan.
+      Si el comprobante no llega hasta el {{ formatDrawDate(order.expiresAt) }}, los números se
+      liberan.
     </p>
 
     <RouterLink :to="orderLink" class="btn btn--primary transfer__cta">
