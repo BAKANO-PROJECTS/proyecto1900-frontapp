@@ -7,6 +7,7 @@ import type { Raffle } from '@/types'
 import HeroBackdrop from './HeroBackdrop.vue'
 import HeroCountdown from './HeroCountdown.vue'
 import HeroProgress from './HeroProgress.vue'
+import HeroConfetti from './HeroConfetti.vue'
 
 defineProps<{ raffle: Raffle }>()
 
@@ -20,15 +21,16 @@ const raiz = ref<HTMLElement | null>(null)
 useGsap(raiz, () => {
   gsap
     .timeline({ defaults: { ease: 'power3.out', duration: 0.8 } })
-    .from('.hero__logo', { autoAlpha: 0, scale: 0.9, duration: 0.6 })
-    .from('.hero__reveal', { autoAlpha: 0, y: 24, stagger: 0.08 }, '-=0.3')
-    .from('.hero__panel', { autoAlpha: 0, y: 32, duration: 0.9 }, '-=0.6')
+    .from('.hero__logo', { autoAlpha: 0, scale: 0.6, rotate: -25, duration: 0.7, ease: 'back.out(1.8)' })
+    .from('.hero__reveal', { autoAlpha: 0, y: 44, stagger: 0.09, duration: 0.9 }, '-=0.35')
+    .from('.hero__panel', { autoAlpha: 0, y: 60, scale: 0.94, duration: 1 }, '-=0.7')
 })
 </script>
 
 <template>
   <section id="inicio" ref="raiz" class="hero">
     <HeroBackdrop />
+    <HeroConfetti />
 
     <div class="hero__inner">
       <div class="hero__copy">
@@ -49,7 +51,7 @@ useGsap(raiz, () => {
         </p>
 
         <div class="hero__actions hero__reveal">
-          <a href="#comprar" class="btn btn--bright hero__cta">
+          <a href="#comprar" class="btn btn--bright hero__cta shine">
             {{ site.hero.cta }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </a>
           <a href="#como-participar" class="btn btn--outline-light">{{ site.hero.ctaSecondary }}</a>
