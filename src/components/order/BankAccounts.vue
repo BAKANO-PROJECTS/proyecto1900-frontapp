@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { BankAccount } from '@/types'
 import { useToastStore } from '@/stores/toast'
+import { formatCents } from '@/utils/format'
 
-defineProps<{ accounts: BankAccount[] }>()
+// amount (centavos) y reference: lo que el comprador debe poner en la transferencia.
+const props = defineProps<{ accounts: BankAccount[]; amount?: number; reference?: string }>()
 
 const toast = useToastStore()
 
@@ -23,6 +25,32 @@ const rows = (a: BankAccount) => [
 </script>
 
 <template>
+  <dl v-if="props.amount && props.reference" class="banks__pay">
+    <div class="banks__row">
+      <dt>Monto exacto</dt>
+      <dd>{{ formatCents(props.amount) }}</dd>
+      <button
+        type="button"
+        class="banks__copy"
+        aria-label="Copiar monto"
+        @click="copy((props.amount / 100).toFixed(2), 'Monto')"
+      >
+        <i class="fa-regular fa-copy" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="banks__row">
+      <dt>Pon en la descripción</dt>
+      <dd>{{ props.reference }}</dd>
+      <button
+        type="button"
+        class="banks__copy"
+        aria-label="Copiar código de la orden"
+        @click="copy(props.reference, 'Código')"
+      >
+        <i class="fa-regular fa-copy" aria-hidden="true"></i>
+      </button>
+    </div>
+  </dl>
   <div class="banks">
     <p v-if="!accounts.length" class="banks__empty">
       Escríbenos por WhatsApp y te pasamos los datos para transferir.
@@ -52,6 +80,14 @@ const rows = (a: BankAccount) => [
 </template>
 
 <style scoped lang="scss">
+.banks__pay {
+  margin: 0 0 0.8rem;
+  padding: 0.4rem 1rem;
+  border: 1.5px solid $accent;
+  border-radius: $radius-sm;
+  background: $accent-soft;
+}
+
 .banks {
   @include flex-cards(260px, 0.8rem);
 
