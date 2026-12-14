@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { ApiError, CreateOrderResponse, Raffle } from '@/types'
 import { orderService } from '@/services/order.service'
 import { useToastStore } from '@/stores/toast'
@@ -24,11 +24,16 @@ const closed = computed(
 )
 
 const middlePack = props.raffle.packs[Math.floor(props.raffle.packs.length / 2)]
+const QTY_KEY = 'p1900_qty'
+const savedQty = Number(sessionStorage.getItem(QTY_KEY))
 const quantity = ref(
-  middlePack && middlePack >= props.raffle.minPerOrder && middlePack <= maxQty.value
-    ? middlePack
-    : props.raffle.minPerOrder,
+  savedQty >= props.raffle.minPerOrder && savedQty <= maxQty.value
+    ? savedQty
+    : middlePack && middlePack >= props.raffle.minPerOrder && middlePack <= maxQty.value
+      ? middlePack
+      : props.raffle.minPerOrder,
 )
+watch(quantity, (q) => sessionStorage.setItem(QTY_KEY, String(q)))
 
 const { buyer, errors, validateField, validateAll, setServerErrors } = useBuyerForm()
 const pm = props.raffle.paymentMethods
@@ -106,7 +111,7 @@ function restart() {
         <p class="purchase__eyebrow">Boletos</p>
         <h2 class="purchase__title">Compra tus boletos</h2>
         <p class="purchase__lead">
-          Elige cuántos quieres, llena tus datos y paga seguro. Tus números llegan al instante.
+          Elige cuántos quieres, llena tus datos y paga seguro. Tus números quedan apartados al instante.
         </p>
       </header>
 
