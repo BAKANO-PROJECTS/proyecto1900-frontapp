@@ -1,0 +1,60 @@
+// Movimiento compartido de la landing. Emite CSS: se importa una sola vez desde main.ts.
+
+// v-reveal (src/directives/reveal.ts): sube y aparece la primera vez que entra en pantalla.
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.8s $ease;
+  transition-delay: var(--reveal-delay, 0ms);
+
+  &.is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Brillo que cruza el botón principal cada pocos segundos: invita a hacer clic sin mover el botón.
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgba(#fff, 0.55) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    animation: shine 4.2s $ease infinite;
+    animation-delay: 1.6s;
+    pointer-events: none;
+  }
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  // El cruce dura ~25% del ciclo; el resto es pausa.
+  25%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@include reduced-motion {
+  .reveal {
+    transform: none;
+  }
+  .shine::after {
+    display: none;
+  }
+}
