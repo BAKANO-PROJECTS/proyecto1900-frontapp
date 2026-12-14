@@ -153,7 +153,7 @@ watch([code, key], load, { immediate: true })
           @expired="onExpired"
         />
         <h2 class="order__subtitle">1. Transfiere a una de estas cuentas</h2>
-        <BankAccounts :accounts="accounts" />
+        <BankAccounts :accounts="accounts" :amount="order.total" :reference="order.code" />
         <h2 class="order__subtitle">2. Sube tu comprobante</h2>
         <ReceiptUpload :code="order.code" :access-key="key" @uploaded="order = $event" />
       </div>
