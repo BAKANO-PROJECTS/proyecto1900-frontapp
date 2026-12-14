@@ -1,33 +1,63 @@
 <script setup lang="ts">
-// Resumen del panel. Patrón de toda vista con datos: skeleton mientras carga,
-// estado de error con reintentar, y el contenido real con la misma forma.
-import { onMounted, ref } from 'vue'
+// Resumen del panel: cifras del día, avance del sorteo activo y ventas por día.
+import { computed, onMounted, ref } from 'vue'
 import BaseSkeleton from '@/components/ui/BaseSkeleton.vue'
+import AdminState from '@/components/admin/AdminState.vue'
+import RaffleProgress from '@/components/admin/dashboard/RaffleProgress.vue'
+import SalesChart from '@/components/admin/dashboard/SalesChart.vue'
+import { adminService } from '@/services/admin.service'
+import { formatCents } from '@/utils/format'
+import type { AdminStats, ApiError } from '@/types'
 
 interface Metrica {
   label: string
   valor: string
   icono: string
+  to?: string
+  alerta?: boolean
 }
 
 const cargando = ref(true)
 const error = ref('')
-const metricas = ref<Metrica[]>([])
+const stats = ref<AdminStats | null>(null)
+
+const n = (v: number) => v.toLocaleString('es-EC')
+
+const metricas = computed<Metrica[]>(() => {
+  const s = stats.value
+  if (!s) return []
+  return [
+    {
+      label: 'Boletos vendidos',
+      valor: s.raffle ? `${n(s.soldTickets)} / ${n(s.raffle.totalTickets)}` : n(s.soldTickets),
+      icono: 'fa-solid fa-ticket',
+    },
+    { label: 'Recaudado', valor: formatCents(s.revenue), icono: 'fa-solid fa-sack-dollar' },
+    {
+      label: 'Comprobantes por revisar',
+      valor: n(s.pendingReview),
+      icono: 'fa-solid fa-file-invoice',
+      to: '/admin/ordenes?status=review',
+      alerta: s.pendingReview > 0,
+    },
+    {
+      label: 'Pendientes de pago',
+      valor: n(s.pendingPayment),
+      icono: 'fa-solid fa-hourglass-half',
+      to: '/admin/ordenes?status=pending',
+    },
+    { label: 'Compradores', valor: n(s.buyers), icono: 'fa-solid fa-users', to: '/admin/compradores' },
+    { label: 'Órdenes de hoy', valor: n(s.ordersToday), icono: 'fa-solid fa-receipt', to: '/admin/ordenes' },
+  ]
+})
 
 async function cargar() {
   cargando.value = true
   error.value = ''
   try {
-    // Reemplazar por el servicio real, ej: metricas.value = await adminService.resumen()
-    await new Promise((r) => setTimeout(r, 900))
-    metricas.value = [
-      { label: 'Ventas del mes', valor: '$0', icono: 'fa-solid fa-sack-dollar' },
-      { label: 'Órdenes', valor: '0', icono: 'fa-solid fa-receipt' },
-      { label: 'Alumnos activos', valor: '0', icono: 'fa-solid fa-user-graduate' },
-      { label: 'Productos', valor: '0', icono: 'fa-solid fa-box' },
-    ]
+    stats.value = await adminService.stats()
   } catch (e) {
-    error.value = (e as { message?: string }).message || 'No se pudo cargar el resumen'
+    error.value = (e as ApiError).message || 'No se pudo cargar el resumen'
   } finally {
     cargando.value = false
   }
@@ -38,56 +68,85 @@ onMounted(cargar)
 
 <template>
   <section class="dash">
-    <div v-if="error" class="dash__error">
-      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-      <p>{{ error }}</p>
-      <button class="btn btn--ghost" @click="cargar">Reintentar</button>
-    </div>
+    <AdminState v-if="error" error titulo="No se pudo cargar el resumen" :texto="error" accion="Reintentar" @accion="cargar" />
 
-    <div v-else class="dash__stats">
-      <template v-if="cargando">
-        <article v-for="n in 4" :key="n" class="stat">
+    <template v-else-if="cargando">
+      <BaseSkeleton height="9.5rem" />
+      <div class="dash__stats">
+        <article v-for="i in 6" :key="i" class="stat">
           <BaseSkeleton variant="circle" width="2.75rem" />
-          <BaseSkeleton width="55%" height="0.8rem" />
-          <BaseSkeleton width="35%" height="1.8rem" />
+          <BaseSkeleton width="60%" height="0.8rem" />
+          <BaseSkeleton width="40%" height="1.6rem" />
         </article>
-      </template>
-      <TransitionGroup v-else name="rise" appear>
-        <article v-for="(m, i) in metricas" :key="m.label" class="stat" :style="{ transitionDelay: `${i * 60}ms` }">
+      </div>
+      <BaseSkeleton height="16.5rem" />
+    </template>
+
+    <template v-else-if="stats">
+      <RaffleProgress v-if="stats.raffle" :raffle="stats.raffle" />
+      <AdminState
+        v-else
+        icono="fa-solid fa-ticket"
+        titulo="No hay un sorteo activo"
+        texto="Crea un sorteo y ponlo en estado Activo para empezar a vender."
+      >
+        <RouterLink to="/admin/sorteos/nuevo" class="btn btn--primary dash__cta">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i> Crear sorteo
+        </RouterLink>
+      </AdminState>
+
+      <div class="dash__stats">
+        <component
+          :is="m.to ? 'RouterLink' : 'article'"
+          v-for="m in metricas"
+          :key="m.label"
+          :to="m.to"
+          class="stat"
+          :class="{ 'stat--link': m.to, 'stat--alerta': m.alerta }"
+        >
           <span class="stat__icon"><i :class="m.icono" aria-hidden="true"></i></span>
           <p class="stat__label">{{ m.label }}</p>
           <p class="stat__valor">{{ m.valor }}</p>
-        </article>
-      </TransitionGroup>
-    </div>
+          <i v-if="m.to" class="fa-solid fa-arrow-right stat__go" aria-hidden="true"></i>
+        </component>
+      </div>
+
+      <SalesChart :dias="stats.salesByDay" />
+    </template>
   </section>
 </template>
 
 <style scoped lang="scss">
 .dash {
-  &__stats {
-    @include flex-cards(220px, 1rem);
+  @include flex(column, stretch, flex-start, 1rem);
+
+  @include from('md') {
+    gap: 1.5rem;
   }
 
-  &__error {
-    @include card;
-    @include flex(column, center, center, 0.75rem);
-    padding: 2.5rem 1.5rem;
-    text-align: center;
-    color: $ink-soft;
+  &__stats {
+    @include flex-cards(150px, 0.75rem);
 
-    i {
-      font-size: 1.6rem;
-      color: $danger;
+    @include from('md') {
+      @include flex-cards(220px, 1rem);
     }
+  }
+
+  &__cta {
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
   }
 }
 
 .stat {
   @include card;
-  @include flex(column, flex-start, flex-start, 0.6rem);
-  min-height: 9.5rem;
-  padding: 1.25rem;
+  @include flex(column, flex-start, flex-start, 0.45rem);
+  position: relative;
+  min-height: 8.5rem;
+  padding: 1rem;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
 
   &__icon {
     @include flex(row, center, center);
@@ -104,8 +163,35 @@ onMounted(cargar)
   }
 
   &__valor {
-    @include display($display-sm, 600);
+    @include display($text-xl, 600);
     font-variant-numeric: tabular-nums;
+  }
+
+  &__go {
+    position: absolute;
+    top: 1.1rem;
+    right: 1rem;
+    color: $ink-muted;
+    font-size: 0.85rem;
+  }
+
+  &--alerta {
+    border-color: $info;
+
+    .stat__icon {
+      color: $surface;
+      background: $info;
+    }
+  }
+
+  &--link:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    &--link:hover {
+      border-color: $accent;
+    }
   }
 }
 </style>
