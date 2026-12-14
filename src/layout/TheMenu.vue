@@ -2,7 +2,7 @@
 // Menú a pantalla completa. Entra con un círculo que se expande desde la
 // hamburguesa y los enlaces suben escalonados; sale en orden inverso y más rápido.
 // Todo con CSS: funciona igual con o sin GSAP, y respeta "reducir movimiento".
-import { site } from '@/config/site'
+import { site, whatsappLink } from '@/config/site'
 import { useUserStore } from '@/stores/user'
 import { useEnlaceActivo } from '@/composables/useEnlaceActivo'
 
@@ -22,7 +22,14 @@ const iconoRed: Record<string, string> = {
 <template>
   <Teleport to="body">
     <Transition name="menu">
-      <div v-if="open" id="menu-principal" class="menu" role="dialog" aria-modal="true" aria-label="Menú">
+      <div
+        v-if="open"
+        id="menu-principal"
+        class="menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menú"
+      >
         <nav class="menu__nav">
           <RouterLink
             v-for="(link, i) in site.nav"
@@ -42,14 +49,20 @@ const iconoRed: Record<string, string> = {
         </nav>
 
         <div class="menu__footer" :style="{ '--i': site.nav.length }">
+          <RouterLink to="/#comprar" class="btn btn--bright menu__cta" @click="emit('close')">
+            <i class="fa-solid fa-ticket" aria-hidden="true"></i> {{ site.hero.cta }}
+          </RouterLink>
+          <a :href="whatsappLink()" class="menu__mail" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
+          </a>
+          <a :href="`mailto:${site.email}`" class="menu__mail">{{ site.email }}</a>
           <RouterLink
             :to="userStore.isAuthenticated ? '/admin' : '/login'"
-            class="btn btn--primary menu__cta"
+            class="menu__mail"
             @click="emit('close')"
           >
             {{ userStore.isAuthenticated ? 'Panel' : 'Ingresar' }}
           </RouterLink>
-          <a :href="`mailto:${site.email}`" class="menu__mail">{{ site.email }}</a>
           <div v-if="redes.length" class="menu__social">
             <a
               v-for="[red, url] in redes"
@@ -74,7 +87,9 @@ const iconoRed: Record<string, string> = {
   inset: 0;
   z-index: 190;
   height: 100dvh;
-  background: $ink;
+  background:
+    radial-gradient(circle at 85% 10%, rgba($accent-bright, 0.18), transparent 50%),
+    linear-gradient(150deg, $forest-950, $forest-800);
   color: $paper;
   @include flex(column, stretch, space-between, $space-lg);
   padding: 6.5rem 1.5rem calc(2rem + env(safe-area-inset-bottom));
@@ -97,12 +112,12 @@ const iconoRed: Record<string, string> = {
     @include transition(color);
 
     &.is-active {
-      color: $accent;
+      color: $accent-bright;
     }
 
     @media (hover: hover) {
       &:hover {
-        color: $accent;
+        color: $accent-bright;
 
         .menu__label {
           transform: translateX(0.4rem);
@@ -124,13 +139,14 @@ const iconoRed: Record<string, string> = {
   }
 
   &__footer {
-    @include flex(column, flex-start, flex-start, 1rem);
+    @include flex(column, flex-start, flex-start, 0.25rem);
     padding-top: $space-md;
     border-top: 1px solid rgba($paper, 0.14);
   }
 
   &__cta {
     width: 100%;
+    margin-bottom: 0.5rem;
     min-height: 3rem;
 
     @include from('sm') {
@@ -139,6 +155,8 @@ const iconoRed: Record<string, string> = {
   }
 
   &__mail {
+    @include flex(row, center, flex-start, 0.5rem);
+    min-height: 2.75rem;
     font-size: $text-sm;
     color: rgba($paper, 0.7);
   }
@@ -156,8 +174,9 @@ const iconoRed: Record<string, string> = {
 
       @media (hover: hover) {
         &:hover {
-          background: $accent;
-          border-color: $accent;
+          background: $accent-bright;
+          border-color: $accent-bright;
+          color: $forest-950;
         }
       }
     }
