@@ -47,7 +47,7 @@ const iconoRed: Record<string, string> = {
             class="btn btn--primary menu__cta"
             @click="emit('close')"
           >
-            {{ userStore.isAuthenticated ? 'Mi cuenta' : 'Ingresar' }}
+            {{ userStore.isAuthenticated ? 'Panel' : 'Ingresar' }}
           </RouterLink>
           <a :href="`mailto:${site.email}`" class="menu__mail">{{ site.email }}</a>
           <div v-if="redes.length" class="menu__social">
