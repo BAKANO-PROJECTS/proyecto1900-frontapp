@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { site } from '@/config/site'
 import { useUserStore } from '@/stores/user'
@@ -14,8 +14,20 @@ const userStore = useUserStore()
 const menuOpen = ref(false)
 const burger = ref<HTMLButtonElement | null>(null)
 
-// Con más de 5 enlaces la barra horizontal se satura: el menú completo se usa también en escritorio.
-const siempreMenu = site.nav.length > 5
+// Copy local (no está en site.ts).
+const CTA = 'Comprar'
+
+// En la portada el header flota sobre el hero oscuro (transparente, texto blanco)
+// y pasa a sólido claro apenas se hace scroll.
+const scrolled = ref(false)
+const esHome = computed(() => route.name === 'Home')
+const sobreHero = computed(() => esHome.value && !scrolled.value)
+const alScroll = () => (scrolled.value = window.scrollY > 24)
+onMounted(() => {
+  alScroll()
+  window.addEventListener('scroll', alScroll, { passive: true })
+})
+onUnmounted(() => window.removeEventListener('scroll', alScroll))
 
 function cerrar() {
   menuOpen.value = false
@@ -27,11 +39,17 @@ watch(() => route.fullPath, cerrar)
 </script>
 
 <template>
-  <header class="header" :class="{ 'header--menu': menuOpen }">
+  <header
+    class="header"
+    :class="{ 'header--menu': menuOpen, 'header--fixed': esHome, 'header--overlay': sobreHero }"
+  >
     <div class="header__inner">
-      <RouterLink to="/" class="header__logo" @click="cerrar">{{ site.name }}</RouterLink>
+      <RouterLink to="/" class="header__logo" @click="cerrar">
+        <img src="/logo-mark.svg" alt="" width="32" height="36" />
+        <span>{{ site.name }}</span>
+      </RouterLink>
 
-      <nav v-if="!siempreMenu" class="header__nav" aria-label="Principal">
+      <nav class="header__nav" aria-label="Principal">
         <RouterLink
           v-for="link in site.nav"
           :key="link.to"
@@ -44,24 +62,30 @@ watch(() => route.fullPath, cerrar)
         >
           {{ link.label }}
         </RouterLink>
-        <RouterLink v-if="userStore.isAdmin" to="/admin" class="header__link">Panel</RouterLink>
-        <RouterLink v-if="userStore.isAuthenticated" to="/admin" class="header__link">Panel</RouterLink>
-        <RouterLink v-else to="/login" class="btn btn--primary header__cta">Ingresar</RouterLink>
+        <RouterLink v-if="userStore.isAuthenticated" to="/admin" class="header__link"
+          >Panel</RouterLink
+        >
       </nav>
 
-      <button
-        ref="burger"
-        class="header__burger"
-        :class="{ 'header__burger--open': menuOpen, 'header__burger--siempre': siempreMenu }"
-        :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'"
-        :aria-expanded="menuOpen"
-        aria-controls="menu-principal"
-        @click="menuOpen = !menuOpen"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+      <div class="header__actions">
+        <RouterLink to="/#comprar" class="btn btn--bright header__cta">
+          <i class="fa-solid fa-ticket" aria-hidden="true"></i> {{ CTA }}
+        </RouterLink>
+
+        <button
+          ref="burger"
+          class="header__burger"
+          :class="{ 'header__burger--open': menuOpen }"
+          :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'"
+          :aria-expanded="menuOpen"
+          aria-controls="menu-principal"
+          @click="menuOpen = !menuOpen"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -73,71 +97,95 @@ watch(() => route.fullPath, cerrar)
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba($paper, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  padding-top: env(safe-area-inset-top, 0px);
+  color: $ink;
+  background: rgba($paper, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid $line;
   transition:
-    background 0.4s ease,
-    border-color 0.4s ease;
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
 
-  // Con el menú abierto la barra queda encima del overlay, transparente y en claro.
+  &--fixed {
+    position: fixed;
+    left: 0;
+    right: 0;
+  }
+
+  &--overlay,
   &--menu {
-    z-index: 200;
+    color: $on-dark;
     background: transparent;
     border-color: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
 
-    .header__logo {
-      color: $paper;
+  &--menu {
+    z-index: 200;
+
+    .header__cta {
+      visibility: hidden;
     }
   }
 
   &__inner {
-    @include container;
+    @include container(1240px);
     @include flex(row, center, space-between, 1rem);
     min-height: 4rem;
+
+    @include from('md') {
+      min-height: 4.5rem;
+    }
   }
 
   &__logo {
-    @include display($text-xl, 600);
-    color: $ink;
-    transition: color 0.4s ease;
+    @include flex(row, center, flex-start, 0.6rem);
+    @include display($text-lg, 700);
+    color: inherit;
+    letter-spacing: -0.01em;
+    min-height: 2.75rem;
+    white-space: nowrap;
+
+    img {
+      width: 2rem;
+      height: auto;
+    }
   }
 
   &__nav {
     display: none;
 
-    @include from('md') {
-      @include flex(row, center, flex-end, 1.75rem);
+    @include from('xl') {
+      @include flex(row, center, center, 1.75rem);
     }
   }
 
   &__link {
     @include eyebrow;
     position: relative;
-    color: $ink-soft;
-    padding-block: 0.6rem;
-    @include transition(color);
+    color: inherit;
+    opacity: 0.78;
+    padding-block: 0.75rem;
+    transition: opacity 0.2s ease;
 
-    // Subrayado que crece desde la izquierda.
     &::after {
       content: '';
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 0.2rem;
+      bottom: 0.45rem;
       height: 1.5px;
-      background: $accent;
+      background: currentColor;
       transform: scaleX(0);
       transform-origin: left;
-      transition: transform 0.35s $ease;
+      transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
     }
 
-    &.router-link-exact-active,
     &.is-active {
-      color: $accent-deep;
+      opacity: 1;
 
       &::after {
         transform: scaleX(1);
@@ -146,7 +194,7 @@ watch(() => route.fullPath, cerrar)
 
     @media (hover: hover) {
       &:hover {
-        color: $accent-deep;
+        opacity: 1;
 
         &::after {
           transform: scaleX(1);
@@ -155,9 +203,19 @@ watch(() => route.fullPath, cerrar)
     }
   }
 
+  &__actions {
+    @include flex(row, center, flex-end, 0.5rem);
+  }
+
   &__cta {
-    padding: 0.6rem 1.3rem;
+    display: none;
+    padding: 0.65rem 1.3rem;
+    min-height: 2.75rem;
     font-size: $text-xs;
+
+    @include from('md') {
+      display: inline-flex;
+    }
   }
 
   // Hamburguesa: tres líneas que se cruzan en X.
@@ -166,15 +224,11 @@ watch(() => route.fullPath, cerrar)
     width: 2.75rem;
     height: 2.75rem;
     margin-right: -0.5rem;
-    color: $ink;
-    transition: color 0.4s ease;
+    color: inherit;
+    touch-action: manipulation;
 
-    @include from('md') {
+    @include from('xl') {
       display: none;
-
-      &--siempre {
-        display: block;
-      }
     }
 
     span {
@@ -203,8 +257,6 @@ watch(() => route.fullPath, cerrar)
     }
 
     &--open {
-      color: $paper;
-
       span:nth-child(1) {
         transform: translate(-50%, -50%) rotate(45deg);
       }
