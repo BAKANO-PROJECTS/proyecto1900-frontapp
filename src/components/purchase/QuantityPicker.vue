@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { formatCents } from '@/utils/format'
 
 const props = defineProps<{ packs: number[]; min: number; max: number; price: number }>()
@@ -8,7 +8,7 @@ const quantity = defineModel<number>({ required: true })
 const options = computed(() =>
   [...new Set(props.packs)].filter((n) => n >= props.min && n <= props.max).sort((a, b) => a - b),
 )
-// El del medio es el que se marca como "Más elegido" (ancla de precio).
+// El del medio se marca como "Recomendado" (ancla de precio; no es un dato de ventas).
 const featured = computed(() => options.value[Math.floor(options.value.length / 2)])
 
 function set(value: number) {
@@ -18,9 +18,13 @@ function set(value: number) {
 }
 
 // Si escriben algo fuera de rango, el campo vuelve al valor permitido aunque el modelo no cambie.
+const adjusted = ref(false)
 function onTyped(event: Event) {
   const input = event.target as HTMLInputElement
-  input.value = String(set(Number(input.value)))
+  const typed = Number(input.value)
+  const next = set(typed)
+  adjusted.value = typed !== next
+  input.value = String(next)
 }
 </script>
 
@@ -42,7 +46,7 @@ function onTyped(event: Event) {
         :aria-checked="quantity === n"
         @click="set(n)"
       >
-        <span v-if="n === featured && options.length > 2" class="qty__flag">Más elegido</span>
+        <span v-if="n === featured && options.length > 2" class="qty__flag">Recomendado</span>
         <strong>{{ n }}</strong>
         <span>{{ n === 1 ? 'boleto' : 'boletos' }}</span>
         <small>{{ formatCents(price * n) }}</small>
@@ -85,8 +89,9 @@ function onTyped(event: Event) {
         <strong>{{ formatCents(price * quantity) }}</strong>
       </p>
     </div>
-    <p class="qty__note">
+    <p class="qty__note" :class="{ 'qty__note--warn': adjusted }" aria-live="polite">
       {{ formatCents(price) }} por boleto · de {{ min }} a {{ max }} por compra
+      <template v-if="adjusted">. Ajustamos la cantidad a {{ quantity }}.</template>
     </p>
   </div>
 </template>
@@ -96,7 +101,7 @@ function onTyped(event: Event) {
   @include flex(column, stretch, flex-start, 1rem);
 
   &__packs {
-    @include flex-cards(68px, 0.55rem);
+    @include flex-cards(54px, 0.45rem);
     padding-top: 0.6rem;
   }
 
@@ -126,6 +131,7 @@ function onTyped(event: Event) {
     }
 
     small {
+      font-size: 0.8rem;
       font-weight: 600;
       color: $accent-deep;
       font-variant-numeric: tabular-nums;
@@ -155,9 +161,9 @@ function onTyped(event: Event) {
     transform: translateX(-50%);
     padding: 0.12rem 0.5rem;
     border-radius: $radius-pill;
-    background: $accent;
+    background: $accent-deep;
     color: $surface;
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     white-space: nowrap;
@@ -237,6 +243,11 @@ function onTyped(event: Event) {
   &__note {
     font-size: $text-sm;
     color: $ink-muted;
+
+    &--warn {
+      color: $accent-deep;
+      font-weight: 600;
+    }
   }
 }
 </style>
