@@ -52,7 +52,7 @@ onUnmounted(() => store.stopPolling())
 <template>
   <section id="sorteo" class="live">
     <div class="live__inner">
-      <header class="live__head">
+      <header v-reveal class="live__head">
         <p class="live__eyebrow">
           <span v-if="enVivo && !ultimo" class="live__dot" aria-hidden="true"></span>
           {{ COPY.eyebrow }}
