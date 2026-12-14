@@ -5,19 +5,63 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <title>Proyecto 1900</title>
-    <meta name="description" content="Proyecto 1900" />
-    <meta name="theme-color" content="#0a8f3c" />
+    <title>Proyecto 1900 · Sorteos en línea en Cuenca, Ecuador</title>
+    <meta name="description" content="Sorteos de Proyecto 1900 en Cuenca, Ecuador. Compra tus boletos en línea con pago seguro, recibe tus números al instante y sigue el sorteo en vivo." />
+    <meta name="theme-color" content="#03190d" />
+    <link rel="canonical" href="https://www.proyecto1900.com/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="geo.region" content="EC-A" />
+    <meta name="geo.placename" content="Cuenca" />
+    <link rel="apple-touch-icon" href="/logo-mark.svg" />
 
     <!-- Open Graph / social (WhatsApp es el canal principal de compartir) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_EC" />
     <meta property="og:site_name" content="Proyecto 1900" />
-    <meta property="og:title" content="Proyecto 1900" />
-    <meta property="og:description" content="Proyecto 1900" />
-    <meta property="og:url" content="https://proyecto1900.com" />
-    <meta property="og:image" content="https://proyecto1900.com/og.png" />
+    <meta property="og:title" content="Proyecto 1900 · La suerte te está buscando" />
+    <meta property="og:description" content="Sorteos de Proyecto 1900 en Cuenca, Ecuador. Compra tus boletos en línea con pago seguro, recibe tus números al instante y sigue el sorteo en vivo." />
+    <meta property="og:url" content="https://www.proyecto1900.com/" />
+    <meta property="og:image" content="https://www.proyecto1900.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Datos estructurados: Google y buscadores de IA leen esto sin ejecutar JavaScript -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.proyecto1900.com/#org",
+            "name": "Proyecto 1900",
+            "url": "https://www.proyecto1900.com/",
+            "logo": "https://www.proyecto1900.com/logo-mark.svg",
+            "slogan": "La suerte te está buscando.",
+            "areaServed": "EC",
+            "address": { "@type": "PostalAddress", "addressLocality": "Cuenca", "addressRegion": "Azuay", "addressCountry": "EC" },
+            "contactPoint": { "@type": "ContactPoint", "telephone": "+593-98-780-4520", "contactType": "customer service", "availableLanguage": "es" }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.proyecto1900.com/#web",
+            "url": "https://www.proyecto1900.com/",
+            "name": "Proyecto 1900",
+            "inLanguage": "es-EC",
+            "publisher": { "@id": "https://www.proyecto1900.com/#org" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "¿Cómo compro boletos de Proyecto 1900?", "acceptedAnswer": { "@type": "Answer", "text": "En www.proyecto1900.com eliges la cantidad de boletos, llenas tus datos y pagas con tarjeta o transferencia. Tus números se asignan al azar y te llegan al correo." } },
+              { "@type": "Question", "name": "¿Cómo se elige al ganador?", "acceptedAnswer": { "@type": "Answer", "text": "Entre todos los boletos pagados, el sistema elige uno al azar, al estilo bingo, y lo muestra en vivo en la página. Ningún número se puede elegir a mano." } },
+              { "@type": "Question", "name": "¿Cómo consulto mis boletos?", "acceptedAnswer": { "@type": "Answer", "text": "En la sección Mis boletos de www.proyecto1900.com, con tu cédula y el correo con el que compraste." } },
+              { "@type": "Question", "name": "¿Mis datos están seguros?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. La web usa HTTPS y la cédula, el correo y el celular se guardan cifrados. Solo se usan para contactar al ganador." } }
+            ]
+          }
+        ]
+      }
+    </script>
 
     <!-- Fuentes: siempre con <link>, nunca @import dentro del SCSS inyectado -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,6 +79,10 @@
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <h1>Proyecto 1900 · Sorteos en Cuenca, Ecuador</h1>
+      <p>Sorteos de Proyecto 1900 en Cuenca, Ecuador. Compra tus boletos en línea con pago seguro, recibe tus números al instante y sigue el sorteo en vivo. Para comprar boletos activa JavaScript o escríbenos por WhatsApp al +593 98 780 4520.</p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
