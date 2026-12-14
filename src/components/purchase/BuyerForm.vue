@@ -57,7 +57,7 @@ const fields: Array<{
     type: 'text',
     inputmode: 'text',
     autocomplete: 'address-level2',
-    placeholder: 'Cuenca',
+    placeholder: 'Ej.: Cuenca',
   },
 ]
 </script>
