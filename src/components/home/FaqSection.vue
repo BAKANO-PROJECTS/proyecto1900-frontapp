@@ -12,7 +12,7 @@ const alternar = (i: number) => (abierta.value = abierta.value === i ? null : i)
 <template>
   <section id="preguntas" class="faq">
     <div class="faq__inner">
-      <header class="faq__head">
+      <header v-reveal class="faq__head">
         <p class="faq__eyebrow">{{ COPY.eyebrow }}</p>
         <h2 class="faq__title">{{ COPY.title }}</h2>
       </header>
@@ -21,6 +21,7 @@ const alternar = (i: number) => (abierta.value = abierta.value === i ? null : i)
         <div
           v-for="(item, i) in site.faq"
           :key="item.q"
+          v-reveal="i * 70"
           class="faq__item"
           :class="{ 'is-open': abierta === i }"
         >
