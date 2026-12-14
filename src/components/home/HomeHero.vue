@@ -58,7 +58,8 @@ useGsap(raiz, () => {
 
       <div class="hero__panel">
         <HeroCountdown :draw-at="raffle.drawAt" />
-        <HeroProgress :percent="raffle.soldPercent" />
+        <!-- Con menos del 10% vendido la barra resta confianza; recién ahí aparece. -->
+        <HeroProgress v-if="raffle.soldPercent >= 10" :percent="raffle.soldPercent" />
       </div>
     </div>
   </section>
