@@ -50,7 +50,7 @@ const terms = defineModel<boolean>('terms', { required: true })
     >
       <i v-if="loading" class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
       <i v-else class="fa-solid fa-ticket" aria-hidden="true"></i>
-      {{ loading ? 'Reservando tus números…' : 'Reservar mis boletos' }}
+      {{ loading ? 'Apartando tus números…' : 'Continuar al pago' }}
     </button>
 
     <div class="summary__trust">
