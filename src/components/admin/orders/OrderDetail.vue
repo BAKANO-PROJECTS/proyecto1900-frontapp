@@ -53,7 +53,7 @@ async function aprobar() {
   ocupado.value = 'approve'
   try {
     emit('updated', await adminService.approve(props.order.id))
-    toast.success('Pago aprobado. Se envió el correo al comprador.')
+    toast.success('Pago aprobado. Los boletos quedaron confirmados.')
   } catch (e) {
     toast.error((e as ApiError).message || 'No se pudo aprobar')
   } finally {
