@@ -16,3 +16,5 @@ coverage
 # Este proyecto usa npm; un lock de pnpm hace que Vercel cambie de gestor.
 pnpm-lock.yaml
 pnpm-workspace.yaml
+
+.env*
