@@ -26,7 +26,7 @@ useGsap(raiz, () => {
   const tl = gsap.timeline({ paused: true })
   observer = new IntersectionObserver(
     ([e]) => {
-      if (!e.isIntersecting) return
+      if (!e?.isIntersecting) return
       tl.play()
       observer?.disconnect()
     },
