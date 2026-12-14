@@ -1,17 +1,26 @@
 <script setup lang="ts">
 // Checkbox con los estilos de la marca. El <input> nativo sigue ahí (oculto a la
 // vista, no al lector de pantalla), así que teclado y formularios funcionan igual.
+import { useId } from 'vue'
+
 const model = defineModel<boolean>({ default: false })
+const labelId = useId()
 defineProps<{ disabled?: boolean }>()
 </script>
 
 <template>
   <label class="check" :class="{ 'check--off': disabled }">
-    <input v-model="model" type="checkbox" class="visually-hidden" :disabled="disabled" />
+    <input
+      v-model="model"
+      type="checkbox"
+      class="visually-hidden"
+      :disabled="disabled"
+      :aria-labelledby="labelId"
+    />
     <span class="check__box" aria-hidden="true">
       <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
     </span>
-    <span class="check__label"><slot /></span>
+    <span :id="labelId" class="check__label"><slot /></span>
   </label>
 </template>
 
