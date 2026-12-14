@@ -21,7 +21,7 @@ function salir() {
 <template>
   <aside class="side" :class="{ 'side--plegada': plegada, 'side--movil': movil }">
     <div class="side__brand">
-      <span class="side__logo">{{ site.name.charAt(0) }}</span>
+      <img src="/logo-mark.svg" alt="" class="side__logo" width="36" height="40" />
       <span class="side__name">{{ site.name }}</span>
       <button v-if="!movil" class="side__toggle" :aria-label="plegada ? 'Expandir menú' : 'Plegar menú'" @click="emit('plegar')">
         <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
@@ -70,7 +70,7 @@ function salir() {
   @include flex(column, stretch, flex-start);
   width: 100%;
   height: 100%;
-  background: $ink;
+  background: $forest-900;
   color: rgba($paper, 0.8);
   padding: 1rem 0.75rem;
   overflow: hidden auto;
@@ -83,14 +83,10 @@ function salir() {
   }
 
   &__logo {
-    @include flex(row, center, center);
     flex-shrink: 0;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: $radius-sm;
-    background: $accent;
-    color: $surface;
-    @include display($text-lg, 600);
+    object-fit: contain;
   }
 
   &__name {
