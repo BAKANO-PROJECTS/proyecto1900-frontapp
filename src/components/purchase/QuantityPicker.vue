@@ -1,0 +1,242 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { formatCents } from '@/utils/format'
+
+const props = defineProps<{ packs: number[]; min: number; max: number; price: number }>()
+const quantity = defineModel<number>({ required: true })
+
+const options = computed(() =>
+  [...new Set(props.packs)].filter((n) => n >= props.min && n <= props.max).sort((a, b) => a - b),
+)
+// El del medio es el que se marca como "Más elegido" (ancla de precio).
+const featured = computed(() => options.value[Math.floor(options.value.length / 2)])
+
+function set(value: number) {
+  const next = Math.min(props.max, Math.max(props.min, Math.round(value) || props.min))
+  quantity.value = next
+  return next
+}
+
+// Si escriben algo fuera de rango, el campo vuelve al valor permitido aunque el modelo no cambie.
+function onTyped(event: Event) {
+  const input = event.target as HTMLInputElement
+  input.value = String(set(Number(input.value)))
+}
+</script>
+
+<template>
+  <div class="qty">
+    <div
+      v-if="options.length"
+      class="qty__packs"
+      role="radiogroup"
+      aria-label="Paquetes de boletos"
+    >
+      <button
+        v-for="n in options"
+        :key="n"
+        type="button"
+        role="radio"
+        class="qty__pack"
+        :class="{ 'qty__pack--on': quantity === n }"
+        :aria-checked="quantity === n"
+        @click="set(n)"
+      >
+        <span v-if="n === featured && options.length > 2" class="qty__flag">Más elegido</span>
+        <strong>{{ n }}</strong>
+        <span>{{ n === 1 ? 'boleto' : 'boletos' }}</span>
+        <small>{{ formatCents(price * n) }}</small>
+      </button>
+    </div>
+
+    <div class="qty__row">
+      <div class="qty__stepper">
+        <button
+          type="button"
+          class="qty__step"
+          aria-label="Quitar un boleto"
+          :disabled="quantity <= min"
+          @click="set(quantity - 1)"
+        >
+          <i class="fa-solid fa-minus" aria-hidden="true"></i>
+        </button>
+        <label class="visually-hidden" for="qty-input">Cantidad de boletos</label>
+        <input
+          id="qty-input"
+          class="qty__input"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          :value="quantity"
+          @change="onTyped"
+        />
+        <button
+          type="button"
+          class="qty__step"
+          aria-label="Agregar un boleto"
+          :disabled="quantity >= max"
+          @click="set(quantity + 1)"
+        >
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="qty__total" aria-live="polite">
+        <span>Total</span>
+        <strong>{{ formatCents(price * quantity) }}</strong>
+      </p>
+    </div>
+    <p class="qty__note">
+      {{ formatCents(price) }} por boleto · de {{ min }} a {{ max }} por compra
+    </p>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.qty {
+  @include flex(column, stretch, flex-start, 1rem);
+
+  &__packs {
+    @include flex-cards(68px, 0.55rem);
+    padding-top: 0.6rem;
+  }
+
+  &__pack {
+    position: relative;
+    @include flex(column, center, center, 0.05rem);
+    min-height: 5.4rem;
+    padding: 0.7rem 0.4rem 0.6rem;
+    border: 1.5px solid $line;
+    border-radius: $radius-sm;
+    background: $surface;
+    color: $ink-soft;
+    font-size: $text-xs;
+    touch-action: manipulation;
+    user-select: none;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      transform 0.12s ease;
+
+    strong {
+      font-family: $font-display;
+      font-size: 1.6rem;
+      line-height: 1.05;
+      color: $ink;
+      font-variant-numeric: tabular-nums;
+    }
+
+    small {
+      font-weight: 600;
+      color: $accent-deep;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &--on {
+      border-color: $accent;
+      background: $accent-soft;
+      box-shadow: 0 0 0 1px $accent;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(.qty__pack--on) {
+        border-color: rgba($accent, 0.5);
+      }
+    }
+  }
+
+  &__flag {
+    position: absolute;
+    top: -0.65rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.12rem 0.5rem;
+    border-radius: $radius-pill;
+    background: $accent;
+    color: $surface;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  &__row {
+    @include flex(row, center, space-between, 1rem);
+    flex-wrap: wrap;
+  }
+
+  &__stepper {
+    @include flex(row, center, flex-start);
+    border: 1.5px solid $line;
+    border-radius: $radius-pill;
+    background: $surface;
+    overflow: hidden;
+  }
+
+  &__step {
+    @include flex(row, center, center);
+    width: 3rem;
+    height: 3rem;
+    color: $accent-deep;
+    touch-action: manipulation;
+    user-select: none;
+
+    &:active:not(:disabled) {
+      background: $accent-soft;
+    }
+
+    &:disabled {
+      color: $ink-muted;
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__input {
+    width: 3.6rem;
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    text-align: center;
+    font-family: $font-display;
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    &:focus {
+      box-shadow: inset 0 0 0 2px rgba($accent, 0.35);
+    }
+  }
+
+  &__total {
+    @include flex(column, flex-end, center);
+    margin: 0;
+    text-align: right;
+
+    span {
+      font-size: $text-xs;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: $ink-muted;
+    }
+
+    strong {
+      font-family: $font-display;
+      font-size: $display-sm;
+      line-height: 1;
+      color: $ink;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__note {
+    font-size: $text-sm;
+    color: $ink-muted;
+  }
+}
+</style>
