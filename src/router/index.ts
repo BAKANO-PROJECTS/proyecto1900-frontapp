@@ -79,7 +79,6 @@ const router = createRouter({
     return { left: 0, top: 0 }
   },
 })
-})
 
 router.beforeEach(async (to) => {
   const userStore = useUserStore()
