@@ -1,99 +1,82 @@
 <script setup lang="ts">
-import { site, whatsappLink } from '@/config/site'
+import { nextTick, onMounted, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { site } from '@/config/site'
+import { useRaffleStore } from '@/stores/raffle'
+import { ScrollTrigger } from '@/composables/useGsap'
+import PurchaseSection from '@/components/purchase/PurchaseSection.vue'
+import TicketLookupSection from '@/components/lookup/TicketLookupSection.vue'
+import HomeHero from '@/components/home/HomeHero.vue'
+import HeroSkeleton from '@/components/home/HeroSkeleton.vue'
+import HomeStatus from '@/components/home/HomeStatus.vue'
+import TrustBar from '@/components/home/TrustBar.vue'
+import PrizeSection from '@/components/home/PrizeSection.vue'
+import StepsSection from '@/components/home/StepsSection.vue'
+import LiveDrawSection from '@/components/home/LiveDrawSection.vue'
+import FaqSection from '@/components/home/FaqSection.vue'
+import FloatingActions from '@/components/home/FloatingActions.vue'
 
-const features = [
-  { icon: 'fa-solid fa-bolt', title: 'Rápido', text: 'Vite 7, Vue 3.5 y builds de segundos.' },
-  { icon: 'fa-solid fa-palette', title: 'Con identidad', text: 'Tokens SCSS propios, sin Tailwind ni librerías UI.' },
-  { icon: 'fa-solid fa-plug', title: 'Conectado', text: 'APIBase listo para hablar con el backapp.' },
-]
+const store = useRaffleStore()
+const { raffle, loading, error, notFound } = storeToRefs(store)
+
+onMounted(() => store.fetchCurrent(!!raffle.value))
+
+// Título y descripción desde el sorteo (el JSON-LD y el index.html van aparte).
+function setMeta(description: string) {
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+  if (!meta) {
+    meta = document.createElement('meta')
+    meta.name = 'description'
+    document.head.appendChild(meta)
+  }
+  meta.content = description
+}
+
+watch(
+  () => raffle.value?.id,
+  async () => {
+    const r = raffle.value
+    if (!r) return
+    document.title = `${r.title} — ${site.name}`
+    setMeta(`${r.prize.name}. ${r.subtitle || site.description}`)
+    // Las secciones llegan después del primer pintado: ScrollTrigger recalcula posiciones.
+    await nextTick()
+    ScrollTrigger.refresh()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <div class="home">
-    <section class="hero">
-      <p class="hero__eyebrow">{{ site.name }}</p>
-      <h1 class="hero__title">{{ site.tagline }}</h1>
-      <p class="hero__text">{{ site.description }}</p>
-      <div class="hero__actions">
-        <RouterLink to="/login" class="btn btn--primary">Empezar</RouterLink>
-        <a v-if="site.whatsapp" :href="whatsappLink()" class="btn btn--ghost" target="_blank" rel="noopener">
-          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos
-        </a>
-      </div>
-    </section>
+    <HeroSkeleton v-if="loading && !raffle" />
+    <HomeStatus v-else-if="notFound" kind="empty" />
+    <HomeStatus
+      v-else-if="error && !raffle"
+      kind="error"
+      :message="error"
+      @retry="store.fetchCurrent()"
+    />
 
-    <section id="nosotros" class="features">
-      <article v-for="feature in features" :key="feature.title" class="feature">
-        <span class="feature__icon"><i :class="feature.icon" aria-hidden="true"></i></span>
-        <h3 class="feature__title">{{ feature.title }}</h3>
-        <p class="feature__text">{{ feature.text }}</p>
-      </article>
-    </section>
+    <template v-else-if="raffle">
+      <HomeHero :raffle="raffle" />
+      <TrustBar />
+      <PrizeSection :raffle="raffle" />
+      <StepsSection />
+      <PurchaseSection :raffle="raffle" />
+      <LiveDrawSection :raffle="raffle" />
+      <TicketLookupSection />
+      <FaqSection />
+      <FloatingActions :ticket-price="raffle.ticketPrice" />
+    </template>
+
+    <HeroSkeleton v-else />
   </div>
 </template>
 
 <style scoped lang="scss">
-.hero {
-  @include container(880px);
-  @include flex(column, center, center, 1.2rem);
-  text-align: center;
-  padding-block: $space-section $space-xl;
-
-  &__eyebrow {
-    @include eyebrow;
-  }
-
-  &__title {
-    @include display($display-lg);
-  }
-
-  &__text {
-    font-size: $text-lg;
-    color: $ink-soft;
-    max-width: 52ch;
-  }
-
-  &__actions {
-    @include flex(row, center, center, 0.8rem);
-    flex-wrap: wrap;
-    margin-top: 0.6rem;
-  }
-}
-
-.features {
-  @include container;
-  @include flex-cards(260px, 1.25rem);
-  padding-block: 0 $space-section;
-}
-
-.feature {
-  @include card;
-  padding: 1.8rem 1.6rem;
-  @include transition;
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: $shadow-md;
-  }
-
-  &__icon {
-    @include flex(row, center, center);
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: $radius-sm;
-    background: $accent-soft;
-    color: $accent-deep;
-    margin-bottom: 1rem;
-  }
-
-  &__title {
-    @include display($text-xl, 600);
-    margin-bottom: 0.4rem;
-  }
-
-  &__text {
-    font-size: $text-sm;
-    color: $ink-soft;
-  }
+.home {
+  @include flex(column, stretch, flex-start);
+  flex: 1;
 }
 </style>
