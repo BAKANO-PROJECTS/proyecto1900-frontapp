@@ -105,11 +105,13 @@ function onTyped(event: Event) {
     padding-top: 0.6rem;
   }
 
+  // Cada paquete es una bola de bingo: esfera de color con el número en un círculo blanco.
   &__pack {
+    --ball: #{$forest-700};
     position: relative;
-    @include flex(column, center, center, 0.05rem);
-    min-height: 5.4rem;
-    padding: 0.7rem 0.4rem 0.6rem;
+    @include flex(column, center, center, 0.2rem);
+    min-height: 6.2rem;
+    padding: 0.75rem 0.3rem 0.6rem;
     border: 1.5px solid $line;
     border-radius: $radius-sm;
     background: $surface;
@@ -123,11 +125,26 @@ function onTyped(event: Event) {
       transform 0.12s ease;
 
     strong {
+      @include flex(row, center, center);
+      width: 2.9rem;
+      height: 2.9rem;
+      margin-bottom: 0.15rem;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #fff 0 47%, transparent 49%),
+        radial-gradient(circle at 32% 26%, rgba(#fff, 0.55) 0 12%, var(--ball) 46%);
+      box-shadow:
+        inset 0 -4px 8px rgba($forest-950, 0.35),
+        0 4px 10px rgba($forest-950, 0.18);
       font-family: $font-display;
-      font-size: 1.6rem;
-      line-height: 1.05;
+      font-size: 1.05rem;
+      line-height: 1;
       color: $ink;
       font-variant-numeric: tabular-nums;
+      // Sobrepaso leve al elegir: la bola "salta" del bombo.
+      transition:
+        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.2s ease;
     }
 
     small {
@@ -142,9 +159,14 @@ function onTyped(event: Event) {
     }
 
     &--on {
+      --ball: #{$gold};
       border-color: $accent;
       background: $accent-soft;
       box-shadow: 0 0 0 1px $accent;
+
+      strong {
+        transform: scale(1.14) rotate(-8deg);
+      }
     }
 
     @media (hover: hover) and (pointer: fine) {
