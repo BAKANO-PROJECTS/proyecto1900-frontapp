@@ -9,7 +9,7 @@ export const site = {
   name: 'Proyecto 1900',
   tagline: 'La suerte te está buscando.',
   description:
-    'Proyecto 1900: sorteos en Cuenca, Ecuador. Compra tus boletos en línea, recibe tus números al instante y sigue el sorteo en vivo.',
+    'Proyecto 1900: sorteos en Cuenca, Ecuador. Compra tus boletos en línea, recibe tus números por correo y sigue el sorteo en vivo.',
   url: 'https://www.proyecto1900.com',
   city: 'Cuenca, Ecuador',
   // PENDIENTE: correo oficial del cliente
@@ -60,7 +60,7 @@ export const site = {
   ],
   trust: [
     { icon: 'fa-solid fa-lock', text: 'Pago y datos cifrados' },
-    { icon: 'fa-solid fa-bolt', text: 'Números al instante' },
+    { icon: 'fa-solid fa-bolt', text: 'Números apartados al instante' },
     { icon: 'fa-brands fa-whatsapp', text: 'Soporte por WhatsApp' },
   ],
   faq: [
