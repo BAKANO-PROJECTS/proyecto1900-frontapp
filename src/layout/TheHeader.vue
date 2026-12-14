@@ -45,7 +45,7 @@ watch(() => route.fullPath, cerrar)
           {{ link.label }}
         </RouterLink>
         <RouterLink v-if="userStore.isAdmin" to="/admin" class="header__link">Panel</RouterLink>
-        <RouterLink v-if="userStore.isAuthenticated" to="/cuenta" class="header__link">Mi cuenta</RouterLink>
+        <RouterLink v-if="userStore.isAuthenticated" to="/admin" class="header__link">Panel</RouterLink>
         <RouterLink v-else to="/login" class="btn btn--primary header__cta">Ingresar</RouterLink>
       </nav>
 
