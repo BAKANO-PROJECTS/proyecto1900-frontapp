@@ -10,14 +10,16 @@ const raiz = ref<HTMLElement | null>(null)
 const piezas = Array.from({ length: 36 }, (_, i) => ({ n: i, c: ['v', 'b', 'd'][i % 3] }))
 
 useGsap(raiz, () => {
-  const ancho = raiz.value?.offsetWidth ?? 390
+  // El contenedor mide 0 (solo es el punto de salida): el ancho real es el del hero.
+  const ancho = raiz.value?.parentElement?.offsetWidth ?? 390
   const r = gsap.utils.random
   gsap.utils.toArray<HTMLElement>('.confetti__piece').forEach((p) => {
     const tl = gsap.timeline({ delay: 0.55 + r(0, 0.25) })
-    tl.set(p, { autoAlpha: 1, rotation: r(0, 360) })
+    // Cada pieza sale de un punto distinto de una franja central, no todas del mismo pixel.
+    tl.set(p, { autoAlpha: 1, x: r(-0.15, 0.15) * ancho, y: r(-40, 40), rotation: r(0, 360) })
       // Subida rápida que frena (impulso) y caída que acelera (gravedad).
       .to(p, {
-        x: r(-0.48, 0.48) * ancho,
+        x: `+=${r(-0.42, 0.42) * ancho}`,
         y: -r(140, 300),
         rotation: `+=${r(180, 540)}`,
         duration: r(0.6, 0.9),
@@ -25,7 +27,7 @@ useGsap(raiz, () => {
       })
       .to(p, {
         y: `+=${r(380, 620)}`,
-        x: `+=${r(-40, 40)}`,
+        x: `+=${r(-0.08, 0.08) * ancho}`,
         rotation: `+=${r(180, 540)}`,
         duration: r(1.4, 2),
         ease: 'power1.in',
