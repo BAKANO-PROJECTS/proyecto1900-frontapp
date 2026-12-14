@@ -56,7 +56,7 @@ const linkFor = (code: string) => (orderService.keyFor(code) ? orderService.orde
 <template>
   <section id="mis-boletos" class="lookup">
     <div class="lookup__inner">
-      <header class="lookup__header">
+      <header v-reveal class="lookup__header">
         <p class="lookup__eyebrow">Mis boletos</p>
         <h2 class="lookup__title">Consulta tus boletos</h2>
         <p class="lookup__lead">
