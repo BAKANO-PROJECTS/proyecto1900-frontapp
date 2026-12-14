@@ -1,34 +1,44 @@
-// Paleta de Proyecto 1900. Semántica primero: los componentes hablan de tinta,
-// papel y acento, no de "rosa" o "gris 700".
+// Paleta de Proyecto 1900, sacada de las referencias del cliente: verde bosque
+// profundo de fondo, verde esmeralda vivo de acento y blanco. Semántica primero.
 @use 'sass:color';
 
-// Acento de marca
-$accent: #0a8f3c;
-$accent-deep: color.adjust($accent, $lightness: -12%);
-$accent-soft: color.mix($accent, #ffffff, 14%);
+// Verdes de marca (del más oscuro al más vivo)
+$forest-950: #03190d; // fondo de las secciones oscuras (hero, sorteo en vivo)
+$forest-900: #062a15;
+$forest-800: #0a3d1f;
+$forest-700: #0d5a2c;
+$accent: #0a8f3c; // verde esmeralda: botones y acentos sobre claro
+$accent-bright: #1fd062; // destellos y acentos sobre oscuro (no para texto sobre blanco)
+$accent-deep: #076b2c; // hover sobre claro, texto verde sobre blanco (AA)
+$accent-soft: color.mix($accent, #ffffff, 12%);
+
+// Dorado mínimo: solo para premio y ganador (ojo: nunca como color de botón)
+$gold: #f2c14e;
 
 // Superficies
-$paper: #fdfcfa; // fondo base
-$surface: #ffffff; // superficies elevadas
-$sand: #f1ece6; // bloques suaves
-$line: #e7e1d9; // bordes
+$paper: #f6f8f6; // fondo base claro con un pelo de verde
+$surface: #ffffff;
+$sand: #e9f1ec; // bloques suaves
+$line: #d9e4dd; // bordes
 
 // Texto
-$ink: #191423; // texto principal
-$ink-soft: #4a4552; // texto secundario
-$ink-muted: #8a8590; // terciario / labels
+$ink: #0c1a12; // texto principal (casi negro verdoso)
+$ink-soft: #3d4c43;
+$ink-muted: #6b7a71;
+$on-dark: #ffffff;
+$on-dark-soft: rgba(#ffffff, 0.74);
 
-$overlay: rgba(#100c14, 0.55);
+$overlay: rgba($forest-950, 0.6);
 
 // Estados
-$success: #3bb77e;
-$warning: #d9a441;
-$info: #6a8caf;
-$danger: #c2554f;
+$success: #1f9d55;
+$warning: #c98a12;
+$info: #2f6f9f;
+$danger: #c0392b;
 $success-bg: rgba($success, 0.12);
-$warning-bg: rgba($warning, 0.12);
+$warning-bg: rgba($warning, 0.14);
 $info-bg: rgba($info, 0.12);
-$danger-bg: rgba($danger, 0.12);
+$danger-bg: rgba($danger, 0.1);
 
 // Compatibilidad con el scaffold base
 $primary: $accent;
@@ -38,7 +48,8 @@ $white: $surface;
 $text-light: $surface;
 $text-secondary: $ink-soft;
 
-// Sombras — suaves, nada de "card de dashboard"
-$shadow-sm: 0 1px 2px rgba($ink, 0.04), 0 4px 12px rgba($ink, 0.04);
-$shadow-md: 0 2px 6px rgba($ink, 0.05), 0 18px 40px rgba($ink, 0.08);
-$shadow-lg: 0 30px 70px rgba($ink, 0.14);
+// Sombras con tinte verde
+$shadow-sm: 0 1px 2px rgba($forest-950, 0.05), 0 4px 12px rgba($forest-950, 0.05);
+$shadow-md: 0 2px 6px rgba($forest-950, 0.06), 0 18px 40px rgba($forest-950, 0.1);
+$shadow-lg: 0 30px 70px rgba($forest-950, 0.18);
+$glow: 0 0 0 1px rgba($accent-bright, 0.35), 0 10px 40px rgba($accent-bright, 0.25);
