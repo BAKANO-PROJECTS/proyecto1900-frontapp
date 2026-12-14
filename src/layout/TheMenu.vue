@@ -43,7 +43,7 @@ const iconoRed: Record<string, string> = {
 
         <div class="menu__footer" :style="{ '--i': site.nav.length }">
           <RouterLink
-            :to="userStore.isAuthenticated ? '/cuenta' : '/login'"
+            :to="userStore.isAuthenticated ? '/admin' : '/login'"
             class="btn btn--primary menu__cta"
             @click="emit('close')"
           >
