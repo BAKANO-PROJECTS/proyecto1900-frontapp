@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /orden/
+Disallow: /pago/
 
-Sitemap: https://proyecto1900.com/sitemap.xml
+Sitemap: https://www.proyecto1900.com/sitemap.xml
