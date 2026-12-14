@@ -21,6 +21,16 @@ const confeti = [
   { x: 42, y: 3, r: 70, c: 'b', d: 1.4, m: true },
 ]
 
+// Destellos de cuatro puntas que titilan en los bordes.
+const chispas = [
+  { x: 8, y: 30, s: 14, d: 0 },
+  { x: 90, y: 22, s: 18, d: 0.9 },
+  { x: 86, y: 74, s: 12, d: 1.7 },
+  { x: 14, y: 68, s: 16, d: 2.4 },
+  { x: 50, y: 8, s: 10, d: 1.2, m: true },
+  { x: 66, y: 90, s: 14, d: 0.5, m: true },
+]
+
 const destellos = [
   { x: 12, y: 22, s: 260, o: 0.35 },
   { x: 82, y: 18, s: 340, o: 0.3 },
@@ -51,6 +61,13 @@ const destellos = [
       :class="[`backdrop__piece--${p.c}`, { 'backdrop__piece--md': 'm' in p }]"
       :style="{ left: `${p.x}%`, top: `${p.y}%`, '--r': `${p.r}deg`, animationDelay: `-${p.d}s` }"
     ></span>
+    <span
+      v-for="(s, i) in chispas"
+      :key="`s${i}`"
+      class="backdrop__spark"
+      :class="{ 'backdrop__piece--md': 'm' in s }"
+      :style="{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.s}px`, height: `${s.s}px`, animationDelay: `-${s.d}s` }"
+    ></span>
   </div>
 </template>
 
@@ -72,6 +89,13 @@ const destellos = [
     &:nth-child(2n) {
       animation-duration: 12s;
     }
+  }
+
+  &__spark {
+    position: absolute;
+    background: $gold;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: titilar 2.8s ease-in-out infinite;
   }
 
   &__piece {
@@ -117,11 +141,24 @@ const destellos = [
     transform: translateY(0) rotate(var(--r));
   }
   to {
-    transform: translateY(14px) rotate(calc(var(--r) + 40deg));
+    transform: translateY(42px) rotate(calc(var(--r) + 160deg));
+  }
+}
+
+@keyframes titilar {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
   }
 }
 
 @include reduced-motion {
+  .backdrop__spark,
   .backdrop__bokeh,
   .backdrop__piece {
     animation: none;
