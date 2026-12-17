@@ -14,6 +14,8 @@ import PrizeSection from '@/components/home/PrizeSection.vue'
 import StepsSection from '@/components/home/StepsSection.vue'
 import LiveDrawSection from '@/components/home/LiveDrawSection.vue'
 import FaqSection from '@/components/home/FaqSection.vue'
+import SoldSection from '@/components/home/SoldSection.vue'
+import PromoPopup from '@/components/home/PromoPopup.vue'
 import FloatingActions from '@/components/home/FloatingActions.vue'
 
 const store = useRaffleStore()
@@ -61,12 +63,14 @@ watch(
     <template v-else-if="raffle">
       <HomeHero :raffle="raffle" />
       <TrustBar />
+      <SoldSection :sold="raffle.soldTickets" :total="raffle.totalTickets" />
       <PrizeSection :raffle="raffle" />
       <StepsSection />
       <PurchaseSection :raffle="raffle" />
       <LiveDrawSection :raffle="raffle" />
       <TicketLookupSection />
       <FaqSection />
+      <PromoPopup v-if="raffle.promo" :key="raffle.promo.endsAt" :promo="raffle.promo" />
       <FloatingActions :ticket-price="raffle.ticketPrice" />
     </template>
 
