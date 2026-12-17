@@ -7,6 +7,7 @@ import AdminState from '@/components/admin/AdminState.vue'
 import BankAccountsEditor from '@/components/admin/raffle/BankAccountsEditor.vue'
 import RaffleImages from '@/components/admin/raffle/RaffleImages.vue'
 import RaffleSaleFields from '@/components/admin/raffle/RaffleSaleFields.vue'
+import RafflePromoFields from '@/components/admin/raffle/RafflePromoFields.vue'
 import { useRaffleEditor } from '@/components/admin/raffle/useRaffleEditor'
 
 const { id, form, imagenes, errors, cargando, error, guardando, sucio, cargar, guardar, salidaPendiente, salirSinGuardar } =
@@ -68,6 +69,11 @@ const { id, form, imagenes, errors, cargando, error, guardando, sucio, cargar, g
         <fieldset class="bloque">
           <legend class="bloque__titulo">Venta y fecha</legend>
           <RaffleSaleFields :form="form" :errors="errors" />
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend class="bloque__titulo">Promo con contador</legend>
+          <RafflePromoFields :form="form" :errors="errors" />
         </fieldset>
 
         <Transition name="rise">
