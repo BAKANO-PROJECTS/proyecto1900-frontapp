@@ -19,6 +19,11 @@ export interface RaffleForm {
   transfer: boolean
   bankAccounts: BankAccount[]
   rules: string
+  promoActive: boolean
+  promoTitle: string
+  promoText: string
+  promoDate: string
+  promoTime: string | null
 }
 
 export type FormErrors = Partial<Record<keyof RaffleForm | `bank${number}`, string>>
@@ -42,13 +47,22 @@ export const formVacio = (): RaffleForm => ({
   transfer: true,
   bankAccounts: [nuevaCuenta()],
   rules: '',
+  promoActive: false,
+  promoTitle: '',
+  promoText: '',
+  promoDate: '',
+  promoTime: '23:45',
 })
 
 // Ecuador no tiene horario de verano: siempre UTC-5.
 const OFFSET_MS = 5 * 3600 * 1000
+const aLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - OFFSET_MS).toISOString() : '')
+const aIso = (fecha: string, hora: string | null) =>
+  fecha && hora ? new Date(`${fecha}T${hora}:00-05:00`).toISOString() : null
 
 export function desdeApi(r: RaffleAdmin): RaffleForm {
-  const local = r.drawAt ? new Date(new Date(r.drawAt).getTime() - OFFSET_MS).toISOString() : ''
+  const local = aLocal(r.drawAt)
+  const finPromo = aLocal(r.promo.endsAt)
   return {
     title: r.title,
     subtitle: r.subtitle,
@@ -66,6 +80,11 @@ export function desdeApi(r: RaffleAdmin): RaffleForm {
     transfer: r.paymentMethods.transfer,
     bankAccounts: r.bankAccounts.map((c) => ({ ...c })),
     rules: r.rules,
+    promoActive: r.promo.active,
+    promoTitle: r.promo.title,
+    promoText: r.promo.text,
+    promoDate: finPromo.slice(0, 10),
+    promoTime: finPromo ? finPromo.slice(11, 16) : '23:45',
   }
 }
 
@@ -82,9 +101,15 @@ export function haciaApi(f: RaffleForm): RaffleInput {
     minPerOrder: entero(f.minPerOrder),
     maxPerOrder: entero(f.maxPerOrder),
     packs: [...f.packs].sort((a, b) => a - b),
-    drawAt: f.date && f.time ? new Date(`${f.date}T${f.time}:00-05:00`).toISOString() : null,
+    drawAt: aIso(f.date, f.time),
     status: f.status,
     rules: f.rules.trim(),
+    promo: {
+      active: f.promoActive,
+      title: f.promoTitle.trim(),
+      text: f.promoText.trim(),
+      endsAt: aIso(f.promoDate, f.promoTime),
+    },
     paymentMethods: { payphone: f.payphone, transfer: f.transfer },
     bankAccounts: f.transfer ? f.bankAccounts.map((c) => ({ ...c, number: c.number.trim() })) : [],
   }
@@ -120,6 +145,12 @@ export function validar(f: RaffleForm): FormErrors {
         e[`bank${i}`] = 'Completa banco, número, titular y cédula/RUC'
       }
     })
+  }
+  if (f.promoActive) {
+    if (!f.promoTitle.trim()) e.promoTitle = 'Escribe el título de la promo'
+    const fin = aIso(f.promoDate, f.promoTime)
+    if (!fin) e.promoDate = 'Elige cuándo termina la promo'
+    else if (new Date(fin).getTime() <= Date.now()) e.promoDate = 'La fecha de fin ya pasó'
   }
   return e
 }
