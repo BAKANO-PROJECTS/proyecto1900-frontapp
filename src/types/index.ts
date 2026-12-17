@@ -56,12 +56,21 @@ export interface Raffle {
   drawAt: string | null
   status: RaffleStatus
   rules: string
+  promo: { title: string; text: string; endsAt: string } | null
   paymentMethods: { payphone: boolean; transfer: boolean }
   bankAccounts: BankAccount[]
   winners: Winner[]
 }
 
-export interface RaffleAdmin extends Raffle {
+export interface PromoAdmin {
+  active: boolean
+  title: string
+  text: string
+  endsAt: string | null
+}
+
+export interface RaffleAdmin extends Omit<Raffle, 'promo'> {
+  promo: PromoAdmin
   createdAt: string
   reservedTickets: number
 }
@@ -80,7 +89,7 @@ export type RaffleInput = Pick<
   | 'rules'
   | 'paymentMethods'
   | 'bankAccounts'
-> & { prize: { name: string; description: string } }
+> & { prize: { name: string; description: string }; promo: PromoAdmin }
 
 export type OrderStatus = 'pending' | 'review' | 'paid' | 'rejected' | 'expired'
 export type PaymentMethod = 'payphone' | 'transfer' | 'manual'
