@@ -42,6 +42,18 @@ export const site = {
     bingo: '¡Bingo! Ya sabes cómo ganar',
     cta: 'Elegir mis boletos',
   },
+  promo: {
+    ends: 'La promo termina en',
+    cta: 'Aprovechar la promo',
+    close: 'Cerrar',
+    units: { days: 'días', hours: 'horas', minutes: 'minutos', seconds: 'segundos' },
+  },
+  sold: {
+    title: '¡Cantidades limitadas!',
+    label: 'Números vendidos',
+    text: 'Cada boleto vendido es un número menos disponible. Asegura los tuyos antes de que se agoten.',
+    cta: 'Comprar antes de que se agoten',
+  },
   lucky: {
     title: 'Prueba tu suerte',
     hint: 'Toca el bombo y descubre tu número de la suerte',
