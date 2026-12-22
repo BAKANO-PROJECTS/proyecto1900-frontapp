@@ -41,7 +41,7 @@ const showcases: Record<string, PrizeShowcase> = {
     motos: {
       place: 'Segundo premio',
       name: 'Dos motos Honda Navi 2027',
-      detail: 'Cero kilómetros',
+      detail: 'Cero kilómetros. Dos ganadores, una moto para cada uno.',
       action: 'Acelerar las motos',
     },
     phones: {
