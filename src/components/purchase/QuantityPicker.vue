@@ -103,6 +103,7 @@ function onTyped(event: Event) {
   &__packs {
     @include flex-cards(54px, 0.45rem);
     padding-top: 0.6rem;
+    isolation: isolate;
   }
 
   // Cada paquete es una bola de bingo: esfera de color con el número en un círculo blanco.
@@ -178,6 +179,8 @@ function onTyped(event: Event) {
 
   &__flag {
     position: absolute;
+    // Es más ancha que su tarjeta: sin esto, el paquete siguiente la tapa.
+    z-index: 1;
     top: -0.65rem;
     left: 50%;
     transform: translateX(-50%);
