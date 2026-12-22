@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { nextTick, onMounted, watch } from 'vue'
+import { computed, nextTick, onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { site } from '@/config/site'
+import { prizeShowcase } from '@/config/prizes'
 import { useRaffleStore } from '@/stores/raffle'
 import { ScrollTrigger } from '@/composables/useGsap'
 import PurchaseSection from '@/components/purchase/PurchaseSection.vue'
@@ -11,6 +12,7 @@ import HeroSkeleton from '@/components/home/HeroSkeleton.vue'
 import HomeStatus from '@/components/home/HomeStatus.vue'
 import TrustBar from '@/components/home/TrustBar.vue'
 import PrizeSection from '@/components/home/PrizeSection.vue'
+import PrizesShowcase from '@/components/prizes/PrizesShowcase.vue'
 import StepsSection from '@/components/home/StepsSection.vue'
 import LiveDrawSection from '@/components/home/LiveDrawSection.vue'
 import FaqSection from '@/components/home/FaqSection.vue'
@@ -20,6 +22,7 @@ import FloatingActions from '@/components/home/FloatingActions.vue'
 
 const store = useRaffleStore()
 const { raffle, loading, error, notFound } = storeToRefs(store)
+const showcase = computed(() => (raffle.value ? prizeShowcase(raffle.value.slug) : null))
 
 onMounted(() => store.fetchCurrent(!!raffle.value))
 
@@ -40,7 +43,10 @@ watch(
     const r = raffle.value
     if (!r) return
     document.title = `${r.title} — ${site.name}`
-    setMeta(`${r.prize.name}. ${r.subtitle || site.description}`)
+    const hero = showcase.value?.hero
+    setMeta(
+      hero ? `${hero.name}. ${hero.lead}` : `${r.prize.name}. ${r.subtitle || site.description}`,
+    )
     // Las secciones llegan después del primer pintado: ScrollTrigger recalcula posiciones.
     await nextTick()
     ScrollTrigger.refresh()
@@ -61,10 +67,11 @@ watch(
     />
 
     <template v-else-if="raffle">
-      <HomeHero :raffle="raffle" />
+      <HomeHero :raffle="raffle" :showcase="showcase" />
       <TrustBar />
+      <PrizesShowcase v-if="showcase" :showcase="showcase" />
       <SoldSection :sold="raffle.soldTickets" :total="raffle.totalTickets" />
-      <PrizeSection :raffle="raffle" />
+      <PrizeSection v-if="!showcase" :raffle="raffle" />
       <StepsSection />
       <PurchaseSection :raffle="raffle" />
       <LiveDrawSection :raffle="raffle" />
