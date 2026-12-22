@@ -37,7 +37,7 @@ export const formVacio = (): RaffleForm => ({
   prizeDescription: '',
   price: '',
   totalTickets: '10000',
-  minPerOrder: '1',
+  minPerOrder: '5',
   maxPerOrder: '100',
   packs: [5, 10, 20, 50],
   date: '',
@@ -126,7 +126,8 @@ export function validar(f: RaffleForm): FormErrors {
   if (!f.prizeName.trim()) e.prizeName = 'Escribe el nombre del premio'
   if (!(precio > 0)) e.price = 'Escribe un precio mayor a $0'
   if (!(total >= 1)) e.totalTickets = 'Debe ser un número entero mayor a 0'
-  if (!(min >= 1)) e.minPerOrder = 'Mínimo 1 boleto'
+  // El API tampoco acepta menos de 5: pedido del cliente.
+  if (!(min >= 5)) e.minPerOrder = 'Mínimo 5 boletos'
   if (!(max >= 1)) e.maxPerOrder = 'Debe ser un número entero mayor a 0'
   else if (min >= 1 && max < min) e.maxPerOrder = 'No puede ser menor que el mínimo'
   else if (total >= 1 && max > total) e.maxPerOrder = 'No puede pasar del total de boletos'
