@@ -4,12 +4,18 @@ import { site } from '@/config/site'
 import { formatCents } from '@/utils/format'
 import { useGsap, gsap } from '@/composables/useGsap'
 import type { Raffle } from '@/types'
+import type { PrizeShowcase } from '@/config/prizes'
+import { useMediaQuery } from '@/composables/useMediaQuery'
 import HeroBackdrop from './HeroBackdrop.vue'
 import HeroCountdown from './HeroCountdown.vue'
 import HeroProgress from './HeroProgress.vue'
 import HeroConfetti from './HeroConfetti.vue'
+import HeroTruck from './HeroTruck.vue'
 
-defineProps<{ raffle: Raffle }>()
+defineProps<{ raffle: Raffle; showcase: PrizeShowcase | null }>()
+
+// En móvil la camioneta va entre el premio y el precio; en escritorio, sobre el contador.
+const ancho = useMediaQuery('(min-width: 1024px)')
 
 // Copy local (no está en site.ts).
 const POR_BOLETO = 'por boleto'
@@ -21,7 +27,13 @@ const raiz = ref<HTMLElement | null>(null)
 useGsap(raiz, () => {
   gsap
     .timeline({ defaults: { ease: 'power3.out', duration: 0.8 } })
-    .from('.hero__logo', { autoAlpha: 0, scale: 0.6, rotate: -25, duration: 0.7, ease: 'back.out(1.8)' })
+    .from('.hero__logo', {
+      autoAlpha: 0,
+      scale: 0.6,
+      rotate: -25,
+      duration: 0.7,
+      ease: 'back.out(1.8)',
+    })
     .from('.hero__reveal', { autoAlpha: 0, y: 44, stagger: 0.09, duration: 0.9 }, '-=0.35')
     .from('.hero__panel', { autoAlpha: 0, y: 60, scale: 0.94, duration: 1 }, '-=0.7')
 })
@@ -37,14 +49,21 @@ useGsap(raiz, () => {
         <img class="hero__logo" src="/logo-mark.svg" alt="" width="72" height="81" />
         <p class="hero__eyebrow hero__reveal">{{ site.hero.eyebrow }} · {{ site.city }}</p>
         <h1 class="hero__title hero__reveal">{{ raffle.title }}</h1>
-        <p v-if="raffle.subtitle" class="hero__subtitle hero__reveal">{{ raffle.subtitle }}</p>
+        <p v-if="raffle.subtitle && !showcase" class="hero__subtitle hero__reveal">
+          {{ raffle.subtitle }}
+        </p>
 
         <div class="hero__prize hero__reveal">
           <span class="hero__prize-label"
             ><i class="fa-solid fa-trophy" aria-hidden="true"></i> {{ PREMIO }}</span
           >
-          <span class="hero__prize-name">{{ raffle.prize.name }}</span>
+          <span class="hero__prize-name">{{ showcase?.hero.name ?? raffle.prize.name }}</span>
+          <span v-if="showcase">{{ showcase.hero.detail }}</span>
         </div>
+
+        <HeroTruck v-if="showcase && !ancho" class="hero__truck" :alt="showcase.hero.name" />
+
+        <p v-if="showcase" class="hero__lead hero__reveal">{{ showcase.hero.lead }}</p>
 
         <p class="hero__price hero__reveal">
           <strong>{{ formatCents(raffle.ticketPrice) }}</strong> {{ POR_BOLETO }}
@@ -58,10 +77,13 @@ useGsap(raiz, () => {
         </div>
       </div>
 
-      <div class="hero__panel">
-        <HeroCountdown :draw-at="raffle.drawAt" />
-        <!-- Con menos del 10% vendido la barra resta confianza; recién ahí aparece. -->
-        <HeroProgress v-if="raffle.soldPercent >= 10" :percent="raffle.soldPercent" />
+      <div class="hero__side">
+        <HeroTruck v-if="showcase && ancho" class="hero__truck" :alt="showcase.hero.name" />
+        <div class="hero__panel">
+          <HeroCountdown :draw-at="raffle.drawAt" />
+          <!-- Con menos del 10% vendido la barra resta confianza; recién ahí aparece. -->
+          <HeroProgress v-if="raffle.soldPercent >= 10" :percent="raffle.soldPercent" />
+        </div>
       </div>
     </div>
   </section>
@@ -97,8 +119,33 @@ useGsap(raiz, () => {
     min-width: 0;
 
     @include from('lg') {
-      flex: 1 1 55%;
+      flex: 1 1 46%;
     }
+  }
+
+  &__side {
+    @include flex(column, stretch, center, 2.5rem);
+    min-width: 0;
+
+    @include from('lg') {
+      flex: 1 1 54%;
+    }
+  }
+
+  // Más ancha que su columna: se sale un poco para que mande en la portada.
+  &__truck {
+    width: 108%;
+    margin-inline: -4%;
+
+    @include from('lg') {
+      width: 114%;
+      margin-inline: -7%;
+    }
+  }
+
+  &__lead {
+    color: $on-dark-soft;
+    max-width: 42ch;
   }
 
   &__logo {
@@ -191,7 +238,9 @@ useGsap(raiz, () => {
     }
 
     @include from('lg') {
-      flex: 0 1 30rem;
+      width: 100%;
+      max-width: 30rem;
+      align-self: center;
     }
   }
 }

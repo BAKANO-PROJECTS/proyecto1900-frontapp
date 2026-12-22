@@ -23,7 +23,7 @@ export const site = {
     tiktok: '',
   },
   nav: [
-    { label: 'El premio', to: '/#premio' },
+    { label: 'Los premios', to: '/#premio' },
     { label: 'Cómo participar', to: '/#como-participar' },
     { label: 'Comprar boletos', to: '/#comprar' },
     { label: 'Mis boletos', to: '/#mis-boletos' },
@@ -121,7 +121,9 @@ export const site = {
   },
 } as const
 
-export function whatsappLink(message = 'Hola, quiero información sobre el sorteo de Proyecto 1900'): string {
+export function whatsappLink(
+  message = 'Hola, quiero información sobre el sorteo de Proyecto 1900',
+): string {
   if (!site.whatsapp) return '#'
   return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`
 }

@@ -14,6 +14,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
  * página queda en su estado final: nunca escondas contenido con CSS esperando
  * que GSAP lo muestre, anima con `from` / `fromTo`.
  *
+ * `setup` puede devolver una función de limpieza (listeners propios).
+ *
  * Uso:
  *   const raiz = ref<HTMLElement | null>(null)
  *   useGsap(raiz, () => {
@@ -27,7 +29,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function useGsap(raiz: Ref<HTMLElement | null>, setup: () => void) {
+export function useGsap(raiz: Ref<HTMLElement | null>, setup: () => void | (() => void)) {
   let mm: gsap.MatchMedia | null = null
 
   onMounted(() => {
