@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { PrizeShowcase } from '@/config/prizes'
+import { site } from '@/config/site'
 import { useToastStore } from '@/stores/toast'
 
 const props = defineProps<{ copy: PrizeShowcase['social'] }>()
 const toast = useToastStore()
 
-const redes = ['fa-facebook-f', 'fa-instagram', 'fa-tiktok', 'fa-youtube']
+// Solo las redes que ya tienen enlace en src/config/site.ts.
+const redes = [
+  { name: 'Facebook', icon: 'fa-facebook-f', url: site.social.facebook },
+  { name: 'Instagram', icon: 'fa-instagram', url: site.social.instagram },
+  { name: 'TikTok', icon: 'fa-tiktok', url: site.social.tiktok },
+].filter((r) => r.url)
 
 // En el celular abre el menú de compartir del sistema; en escritorio copia el enlace.
 async function compartir() {
@@ -30,8 +36,18 @@ async function compartir() {
 
 <template>
   <div class="share">
-    <div class="share__icons" aria-hidden="true">
-      <i v-for="r in redes" :key="r" class="fa-brands" :class="r" aria-hidden="true"></i>
+    <div v-if="redes.length" class="share__icons">
+      <a
+        v-for="r in redes"
+        :key="r.name"
+        :href="r.url"
+        class="share__link"
+        target="_blank"
+        rel="noopener"
+        :aria-label="`${r.name} de ${site.name}`"
+      >
+        <i class="fa-brands" :class="r.icon" aria-hidden="true"></i>
+      </a>
     </div>
     <div class="share__copy">
       <h3 class="share__title">{{ copy.title }}</h3>
@@ -55,8 +71,16 @@ async function compartir() {
   }
 
   &__icons {
-    @include flex(row, center, flex-start, 1.25rem);
-    font-size: 1.6rem;
+    @include flex(row, center, flex-start, 0.75rem);
+  }
+
+  &__link {
+    @include flex(row, center, center);
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 1.35rem;
     color: $accent-bright;
   }
 
