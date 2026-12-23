@@ -17,10 +17,10 @@ export const site = {
   // Solo dígitos con código de país
   whatsapp: '593987804520',
   social: {
-    // PENDIENTE: TikTok del cliente (las redes vacías no se muestran)
+    // Las redes vacías no se muestran
     instagram: 'https://www.instagram.com/1900grupo',
     facebook: 'https://www.facebook.com/profile.php?id=61597115113666',
-    tiktok: '',
+    tiktok: 'https://www.tiktok.com/@grupo1900',
   },
   nav: [
     { label: 'Los premios', to: '/#premio' },
